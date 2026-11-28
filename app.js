@@ -4,6 +4,8 @@ new Vue({
   el: '#app',
   data: {
     lessons: [],
+    searchText: '',
+    searchIds: null,
     sortBy: 'topic',
     sortOrder: 'asc',
     loading: true,
@@ -20,9 +22,12 @@ new Vue({
     sortedLessons() {
       const key = this.sortBy;
       const direction = this.sortOrder === 'asc' ? 1 : -1;
+      const visible = this.searchIds
+        ? this.lessons.filter(lesson => this.searchIds.includes(lesson._id))
+        : this.lessons;
 
-      // [...this.lessons] makes a copy, so the original array isn't changed
-      return [...this.lessons].sort((a, b) => {
+      // [...visible] makes a copy, so the original array isn't changed
+      return [...visible].sort((a, b) => {
         let result;
         if (typeof a[key] === 'string') {
           result = a[key].localeCompare(b[key]);   // text: alphabetical
@@ -51,6 +56,19 @@ new Vue({
     }
   },
   methods: {
+    search() {
+      const q = this.searchText.trim();
+      if (!q) {
+        this.searchIds = null;
+        return;
+      }
+      fetch(serverUrl + '/search?q=' + encodeURIComponent(q))
+        .then(response => response.json())
+        .then(results => {
+          this.searchIds = results.map(lesson => lesson._id);
+        })
+        .catch(err => console.error(err));
+    },
     cartCount(id) {
       let count = 0;
       for (let i = 0; i < this.cart.length; i++) {

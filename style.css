@@ -491,3 +491,20 @@ input { border-radius: 8px; }
   color: var(--muted);
 }
 .qty select { padding: 0.3rem 0.5rem; }
+
+/* ---------- 12. Search box ---------- */
+.search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.search input {
+  width: 100%;
+}
+
+@media (max-width: 800px) {
+  .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
