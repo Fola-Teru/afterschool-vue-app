@@ -5,7 +5,11 @@ new Vue({
   data: {
     lessons: [],
     sortBy: 'topic',
-    sortOrder: 'asc'
+    sortOrder: 'asc',
+    loading: true,
+    error: '',
+    cart: [],
+    showCart: false
   },
   computed: {
     sortedLessons() {
@@ -22,19 +26,53 @@ new Vue({
         }
         return result * direction;
       });
+    },
+    cartItems() {
+      return this.lessons
+        .filter(lesson => this.cartCount(lesson._id) > 0)
+        .map(lesson => ({ lesson: lesson, qty: this.cartCount(lesson._id) }));
+    },
+    cartTotal() {
+      return this.cartItems.reduce((sum, item) => sum + item.qty * item.lesson.price, 0);
     }
   },
   methods: {
+    cartCount(id) {
+      let count = 0;
+      for (let i = 0; i < this.cart.length; i++) {
+        if (this.cart[i] === id) count++;
+      }
+      return count;
+    },
+    addToCart(lesson) {
+      if (lesson.space > 0) {
+        lesson.space--;
+        this.cart.push(lesson._id);
+      }
+    },
+    removeFromCart(lesson) {
+      const index = this.cart.indexOf(lesson._id);
+      if (index !== -1) {
+        this.cart.splice(index, 1);
+        lesson.space++;
+      }
+    },
+    toggleCart() {
+      this.showCart = !this.showCart;
+    },
     imageUrl(lesson) {
       return serverUrl + '/images/' + lesson.image;
     },
     fetchLessons() {
+      this.loading = true;
       fetch(serverUrl + '/lessons')
         .then(response => response.json())
-        .then(data => {
-          this.lessons = data;
+        .then(data => { this.lessons = data; })
+        .catch(err => {
+          this.error = 'Could not load lessons. Please try again.';
+          console.error(err);
         })
-        .catch(err => console.error('Could not load lessons:', err));
+        .finally(() => { this.loading = false; });
     }
   },
   created() {
