@@ -4,6 +4,9 @@ new Vue({
   el: '#app',
   data: {
     lessons: [],
+    teachers: [],
+    selectedTeacher: '',
+    teacherIds: null,
     searchText: '',
     searchIds: null,
     sortBy: 'topic',
@@ -22,9 +25,13 @@ new Vue({
     sortedLessons() {
       const key = this.sortBy;
       const direction = this.sortOrder === 'asc' ? 1 : -1;
-      const visible = this.searchIds
-        ? this.lessons.filter(lesson => this.searchIds.includes(lesson._id))
-        : this.lessons;
+      let visible = this.lessons;
+      if (this.searchIds) {
+        visible = visible.filter(lesson => this.searchIds.includes(lesson._id));
+      }
+      if (this.teacherIds) {
+        visible = visible.filter(lesson => this.teacherIds.includes(lesson._id));
+      }
 
       // [...visible] makes a copy, so the original array isn't changed
       return [...visible].sort((a, b) => {
@@ -66,6 +73,24 @@ new Vue({
         .then(response => response.json())
         .then(results => {
           this.searchIds = results.map(lesson => lesson._id);
+        })
+        .catch(err => console.error(err));
+    },
+    fetchTeachers() {
+      fetch(serverUrl + '/teachers')
+        .then(response => response.json())
+        .then(data => { this.teachers = data; })
+        .catch(err => console.error(err));
+    },
+    filterByTeacher() {
+      if (!this.selectedTeacher) {
+        this.teacherIds = null;
+        return;
+      }
+      fetch(serverUrl + '/teachers/' + this.selectedTeacher + '/lessons')
+        .then(response => response.json())
+        .then(results => {
+          this.teacherIds = results.map(lesson => lesson._id);
         })
         .catch(err => console.error(err));
     },
@@ -162,5 +187,6 @@ new Vue({
   },
   created() {
     this.fetchLessons();
+    this.fetchTeachers();
   }
 });

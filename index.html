@@ -45,6 +45,14 @@
               <option value="desc">Descending</option>
             </select>
           </label>
+          <label>Teacher
+            <select v-model="selectedTeacher" @change="filterByTeacher">
+              <option value="">All teachers</option>
+              <option v-for="t in teachers" :key="t._id" :value="t._id">
+                {{ t.firstName }} {{ t.lastName }}
+              </option>
+            </select>
+          </label>
           <label class="search">Search
             <input type="search" v-model="searchText" @input="search"
                    placeholder="Subject, location, price, spaces…">
@@ -53,7 +61,7 @@
 
         <p class="empty" v-if="loading">Loading lessons… the server can take up to a minute to wake up.</p>
         <p class="empty err" v-else-if="error">{{ error }}</p>
-        <p class="empty" v-if="!loading && sortedLessons.length === 0">No lessons match your search</p>
+        <p class="empty" v-if="!loading && sortedLessons.length === 0">No lessons match your filters</p>
 
         <transition-group name="lesson" tag="section" class="lesson-list">
           <article class="lesson-card" :class="{ soldout: lesson.space === 0 }"
