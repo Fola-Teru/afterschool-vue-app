@@ -1,0 +1,55 @@
+<div id="app">
+  <main class="lessons-page">
+    <header class="top-bar">
+      <div class="brand"><h1>After-School Lessons</h1></div>
+      <button class="cart-btn" type="button">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span>Cart</span>
+        <span class="count">0</span>
+      </button>
+    </header>
+
+    <div class="toolbar">
+      <label>Sort by
+        <select v-model="sortBy">
+          <option value="topic">Subject</option>
+          <option value="location">Location</option>
+          <option value="price">Price</option>
+          <option value="space">Spaces</option>
+        </select>
+      </label>
+      <label>Order
+        <select v-model="sortOrder">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="lesson-list">
+      <article class="lesson-card" :class="{ soldout: lesson.space === 0 }"
+               v-for="lesson in lessons" :key="lesson._id">
+        <img class="lesson-img" :src="imageUrl(lesson)" :alt="lesson.topic">
+        <div class="card-top">
+          <span class="lesson-icon"><i class="fa-solid" :class="lesson.icon"></i></span>
+          <span class="badge" :class="{ low: lesson.space > 0 && lesson.space <= 2, out: lesson.space === 0 }">
+            {{ lesson.space === 0 ? 'Sold out' : lesson.space + ' spaces' }}
+          </span>
+        </div>
+        <h2>{{ lesson.topic }}</h2>
+        <p class="meta"><i class="fa-solid fa-location-dot"></i>{{ lesson.location }}</p>
+        <p class="availability">
+          <span v-if="lesson.space === 0">All out!</span>
+          <span v-else-if="lesson.space < 5">Only {{ lesson.space }} left!</span>
+          <span v-else>Buy now!</span>
+        </p>
+        <div class="card-bottom">
+          <span class="price">AED {{ lesson.price }}</span>
+          <button type="button" :disabled="lesson.space === 0">
+            <i class="fa-solid fa-plus"></i> Add to Cart
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
