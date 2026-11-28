@@ -480,3 +480,14 @@ input { border-radius: 8px; }
   object-fit: cover;
   border: 1px solid var(--ink);
 }
+
+.qty {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qty select { padding: 0.3rem 0.5rem; }

@@ -80,22 +80,47 @@
       <section class="cart-layout" v-else>
         <div class="cart-items">
           <h2>Your Cart <span class="muted">({{ cart.length }} spaces)</span></h2>
+          <div class="confirmation" v-if="orderMessage">
+            <i class="fa-solid fa-circle-check"></i> {{ orderMessage }}
+          </div>
+          <p class="err" v-if="orderError">{{ orderError }}</p>
           <p class="empty" v-if="cart.length === 0">Your cart is empty.</p>
           <article class="cart-row" v-for="item in cartItems" :key="item.lesson._id">
             <img class="cart-thumb" :src="imageUrl(item.lesson)" :alt="item.lesson.topic">
             <div class="cart-row-details">
               <h3>{{ item.lesson.topic }}</h3>
               <p class="meta">{{ item.lesson.location }}</p>
-              <p class="muted">{{ item.qty }} {{ item.qty === 1 ? 'space' : 'spaces' }} × AED {{ item.lesson.price }}</p>
+              <p class="muted">AED {{ item.lesson.price }} each</p>
             </div>
+            <label class="qty">Spaces
+              <select :value="item.qty" @change="setQty(item.lesson, Number($event.target.value))">
+                <option v-for="n in item.qty + item.lesson.space" :key="n"
+                        :value="n" :selected="n === item.qty">{{ n }}</option>
+              </select>
+            </label>
             <strong class="price">AED {{ item.qty * item.lesson.price }}</strong>
-            <button type="button" @click="removeFromCart(item.lesson)">Remove one</button>
+            <button type="button" @click="setQty(item.lesson, 0)">Remove</button>
           </article>
         </div>
         <aside class="summary">
           <h3>Order summary</h3>
           <div class="summary-line"><span>Spaces booked</span><span>{{ cart.length }}</span></div>
           <div class="summary-line total"><span>Total</span><span>AED {{ cartTotal }}</span></div>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" type="text" v-model.trim="name" placeholder="e.g. Ada Lovelace">
+            <small class="ok" v-if="name && nameValid"><i class="fa-solid fa-circle-check"></i> Looks good</small>
+            <small class="err" v-else-if="name">Letters and spaces only</small>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" type="text" inputmode="numeric" v-model.trim="phone" placeholder="e.g. 0501234567">
+            <small class="ok" v-if="phone && phoneValid"><i class="fa-solid fa-circle-check"></i> Looks good</small>
+            <small class="err" v-else-if="phone">Numbers only</small>
+          </div>
+          <button class="checkout-btn" type="button" :disabled="!canCheckout" @click="checkout">
+            <i class="fa-solid fa-lock"></i> {{ submitting ? 'Submitting…' : 'Checkout · AED ' + cartTotal }}
+          </button>
         </aside>
       </section>
 

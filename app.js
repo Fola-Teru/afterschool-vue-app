@@ -9,7 +9,12 @@ new Vue({
     loading: true,
     error: '',
     cart: [],
-    showCart: false
+    showCart: false,
+    name: '',
+    phone: '',
+    submitting: false,
+    orderMessage: '',
+    orderError: ''
   },
   computed: {
     sortedLessons() {
@@ -34,6 +39,15 @@ new Vue({
     },
     cartTotal() {
       return this.cartItems.reduce((sum, item) => sum + item.qty * item.lesson.price, 0);
+    },
+    nameValid() {
+      return /^[A-Za-z ]+$/.test(this.name);
+    },
+    phoneValid() {
+      return /^[0-9]+$/.test(this.phone);
+    },
+    canCheckout() {
+      return this.nameValid && this.phoneValid && this.cart.length > 0 && !this.submitting;
     }
   },
   methods: {
@@ -57,8 +71,61 @@ new Vue({
         lesson.space++;
       }
     },
+    setQty(lesson, qty) {
+      const diff = qty - this.cartCount(lesson._id);
+      if (diff > 0) {
+        for (let i = 0; i < diff; i++) this.addToCart(lesson);
+      } else {
+        for (let i = 0; i < -diff; i++) this.removeFromCart(lesson);
+      }
+    },
     toggleCart() {
       this.showCart = !this.showCart;
+    },
+    checkout() {
+      if (!this.canCheckout) return;
+      this.submitting = true;
+      this.orderError = '';
+
+      const items = this.cartItems.map(item => ({
+        lessonId: item.lesson._id,
+        spaces: item.qty
+      }));
+      const order = {
+        name: this.name,
+        phone: this.phone,
+        lessonIDs: items.map(i => i.lessonId),
+        spaces: this.cart.length,
+        items: items
+      };
+      const json = { 'Content-Type': 'application/json' };
+
+      fetch(serverUrl + '/orders', {
+        method: 'POST',
+        headers: json,
+        body: JSON.stringify(order)
+      })
+        .then(response => {
+          if (!response.ok) throw new Error('Order was not saved');
+          return Promise.all(this.cartItems.map(item =>
+            fetch(serverUrl + '/lessons/' + item.lesson._id, {
+              method: 'PUT',
+              headers: json,
+              body: JSON.stringify({ space: item.lesson.space })
+            })
+          ));
+        })
+        .then(() => {
+          this.orderMessage = 'Thank you, ' + this.name + '! Your order has been submitted.';
+          this.cart = [];
+          this.name = '';
+          this.phone = '';
+        })
+        .catch(err => {
+          console.error(err);
+          this.orderError = 'Something went wrong. Your order was not completed.';
+        })
+        .finally(() => { this.submitting = false; });
     },
     imageUrl(lesson) {
       return serverUrl + '/images/' + lesson.image;
