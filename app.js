@@ -173,6 +173,10 @@ new Vue({
     imageUrl(lesson) {
       return serverUrl + '/images/' + lesson.image;
     },
+    teacherName(lesson) {
+      const teacher = this.teachers.find(t => t.lessonIds.includes(lesson._id));
+      return teacher ? teacher.firstName + ' ' + teacher.lastName : '';
+    },
     fetchLessons() {
       this.loading = true;
       fetch(serverUrl + '/lessons')

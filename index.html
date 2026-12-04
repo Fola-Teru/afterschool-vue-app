@@ -75,6 +75,12 @@
             </div>
             <h2>{{ lesson.topic }}</h2>
             <p class="meta"><i class="fa-solid fa-location-dot"></i>{{ lesson.location }}</p>
+            <p class="meta" v-if="teacherName(lesson)">
+              <i class="fa-solid fa-chalkboard-user"></i>{{ teacherName(lesson) }}
+            </p>
+            <div class="rating" :title="lesson.rating + ' out of 5'">
+              <span v-for="n in lesson.rating" :key="'f' + n">&#9733;</span><span v-for="n in 5 - lesson.rating" :key="'e' + n">&#9734;</span>
+            </div>
             <p class="availability">
               <span v-if="lesson.space === 0">All out!</span>
               <span v-else-if="lesson.space < 5">Only {{ lesson.space }} left!</span>
@@ -103,6 +109,7 @@
             <div class="cart-row-details">
               <h3>{{ item.lesson.topic }}</h3>
               <p class="meta">{{ item.lesson.location }}</p>
+              <p class="meta">{{ teacherName(item.lesson) }}</p>
               <p class="muted">AED {{ item.lesson.price }} each</p>
             </div>
             <label class="qty">Spaces
