@@ -78,7 +78,7 @@
             <p class="meta" v-if="teacherName(lesson)">
               <i class="fa-solid fa-chalkboard-user"></i>{{ teacherName(lesson) }}
             </p>
-            <div class="rating" :title="lesson.rating + ' out of 5'">
+            <div class="rating">
               <span v-for="n in lesson.rating" :key="'f' + n">&#9733;</span><span v-for="n in 5 - lesson.rating" :key="'e' + n">&#9734;</span>
             </div>
             <p class="availability">
