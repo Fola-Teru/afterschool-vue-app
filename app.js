@@ -56,7 +56,7 @@ new Vue({
       return /^[A-Za-z ]+$/.test(this.name);
     },
     phoneValid() {
-      return /^[0-9]{11}$/.test(this.phone);
+      return /^[0-9]{9,11}$/.test(this.phone);
     },
     canCheckout() {
       return this.nameValid && this.phoneValid && this.cart.length > 0 && !this.submitting;

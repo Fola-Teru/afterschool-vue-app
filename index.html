@@ -135,9 +135,9 @@
           <div class="field">
             <label for="phone">Phone number</label>
             <input id="phone" type="text" inputmode="numeric" maxlength="11"
-                   v-model.trim="phone" placeholder="e.g. 05012345678">
+                   v-model.trim="phone" placeholder="e.g. 058276092">
             <small class="ok" v-if="phone && phoneValid"><i class="fa-solid fa-circle-check"></i> Looks good</small>
-            <small class="err" v-else-if="phone">Must be exactly 11 digits (numbers only)</small>
+            <small class="err" v-else-if="phone">Numbers only, 9 to 11 digits</small>
           </div>
           <button class="checkout-btn" type="button" :disabled="!canCheckout" @click="checkout">
             <i class="fa-solid fa-lock"></i> {{ submitting ? 'Submitting…' : 'Checkout · AED ' + cartTotal }}
